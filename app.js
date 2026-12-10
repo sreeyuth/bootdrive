@@ -20,39 +20,14 @@ function demoBackend(){
     async add(d){ const l = read(); l.push({ ...d, createdAt: Date.now() }); sessionStorage.setItem(K, JSON.stringify(l)); },
     async list(){ return read().sort((a, b) => b.createdAt - a.createdAt); },
     async signIn(pass){
-      if (await sha256(pass) !== await sha256(DEMO_PASSCODE)) throw new Error("bad");
-      sessionStorage.setItem(A, "1");
-    },
-    async signOut(){ sessionStorage.removeItem(A); },
-    async isAuthed(){ return sessionStorage.getItem(A) === "1"; }
-  };
-}
-async function liveBackend(cfg){
-  const base = "https://www.gstatic.com/firebasejs/10.12.2/";
-  const [{ initializeApp }, fs, au] = await Promise.all([
-    import(base + "firebase-app.js"), import(base + "firebase-firestore.js"), import(base + "firebase-auth.js")]);
-  const app = initializeApp(cfg), db = fs.getFirestore(app), auth = au.getAuth(app);
-  await auth.authStateReady();
-  return {
-    demo: false,
-    async add(d){
-      await fs.addDoc(fs.collection(db, "donations"), {
-        name: d.name, email: d.email, amount: d.amount,
-        createdAt: fs.serverTimestamp(),
-        deleteAt: fs.Timestamp.fromMillis(CAMPAIGN_END.getTime() + RETENTION_DAYS * 864e5)
-      });
-    },
-    async list(){
-      const snap = await fs.getDocs(fs.query(fs.collection(db, "donations"), fs.orderBy("createdAt", "desc")));
-      return snap.docs.map(x => x.data());
-    },
-    async signIn(pass){
-      // Passcode-only sign-in: a single shared admin account (see README). The passcode is padded
-      // because Firebase passwords must be at least 6 characters.
-      const c = await au.signInWithEmailAndPassword(auth, cfg.adminEmail || "admin@boot-drive.example", "bootdrive-" + pass);
-      try { await fs.getDocs(fs.query(fs.collection(db, "donations"), fs.limit(1))); }
-      catch (e){ await au.signOut(auth); throw new Error("not-admin"); }
-      return c;
+      // Passcode-only unlock. The visitor gets an anonymous Firebase session, then tries to create
+      // unlock/<their uid> containing the passcode. The Firestore RULES accept that write only if the
+      // passcode is right, so the code is checked by the server (it is not in this file).
+      if (await this.isAuthed()) return;
+      if (!auth.currentUser) await au.signInAnonymously(auth);
+      try { await fs.setDoc(fs.doc(db, "unlock", auth.currentUser.uid), { code: String(pass) }); }
+      catch (e){ throw new Error("bad"); }
+      if (!(await this.isAuthed())) throw new Error("bad");
     },
     async signOut(){ await au.signOut(auth); },
     async isAuthed(){
@@ -65,7 +40,6 @@ let backend;
 try { backend = config ? await liveBackend(config) : demoBackend(); }
 catch (e){ backend = null; }
 
-if (!backend || backend.demo){ $("demo-banner").hidden = !(backend && backend.demo); if (backend && backend.demo) document.body.classList.add("is-demo"); }
 
 /* ---------- tabs ---------- */
 const panels = { donate: $("donate-panel"), admin: $("admin-panel") };
@@ -85,22 +59,43 @@ function parseAmount(v){
   const n = Math.round(parseFloat(s) * 100) / 100;
   return n >= 1 && n <= 10000 ? n : NaN;
 }
+const payBlock = $("pay-block"), confirmBtn = $("etransfer-confirm-btn"), copyBtn = $("copy-email-btn");
+let confirmed = false;
+const mode = () => (document.querySelector('input[name="mode"]:checked') || {}).value || "";
 function update(){
-  const a = parseAmount(amtEl.value);
+  const a = parseAmount(amtEl.value), m = mode(), pay = m === "now";
   $("total-amount").textContent = money(isNaN(a) ? 0 : a);
+  $("etransfer-amount").textContent = money(isNaN(a) ? 0 : a);
+  $("amount-label").textContent = m === "done" ? "Amount donated ($)" : "Amount ($)";
+  payBlock.classList.toggle("is-off", !pay); payBlock.setAttribute("aria-disabled", String(!pay));
+  copyBtn.disabled = !pay; confirmBtn.disabled = !pay;
+  document.querySelectorAll(".chip").forEach(c => c.disabled = !pay);
+  if (!pay && confirmed){ confirmed = false; confirmBtn.classList.remove("selected"); confirmBtn.setAttribute("aria-pressed", "false"); }
+  $("helper-text").textContent = !m ? "Choose an option above to get started."
+    : pay ? "Complete the e-transfer, then confirm above, to activate your submission."
+    : "Enter your name, email and the amount you donated, and tick the box to continue.";
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("sel", parseFloat(c.dataset.amt) === a));
-  const ok = nameEl.value.trim() && EMAIL_RE.test(emailEl.value.trim()) && !isNaN(a) && consent.checked && backend;
+  const ok = m && nameEl.value.trim() && EMAIL_RE.test(emailEl.value.trim()) && !isNaN(a) && consent.checked && (!pay || confirmed) && backend;
   submit.disabled = !ok; submit.classList.toggle("enabled", !!ok);
 }
 [nameEl, emailEl, amtEl].forEach(e => e.addEventListener("input", update));
 consent.addEventListener("change", update);
+document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener("change", update));
+confirmBtn.addEventListener("click", () => { confirmed = !confirmed; confirmBtn.classList.toggle("selected", confirmed); confirmBtn.setAttribute("aria-pressed", String(confirmed)); update(); });
+copyBtn.addEventListener("click", async () => {
+  const t = "crsocclb@cnl.ca";
+  try { await navigator.clipboard.writeText(t); }
+  catch { const x = document.createElement("textarea"); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); } catch {} x.remove(); }
+  copyBtn.textContent = "Copied"; copyBtn.classList.add("copied");
+  setTimeout(() => { copyBtn.textContent = "Copy"; copyBtn.classList.remove("copied"); }, 1800);
+});
 document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => { amtEl.value = c.dataset.amt; update(); }));
 
 $("donate-form").addEventListener("submit", async ev => {
   ev.preventDefault();
   if (new Date() > CAMPAIGN_END){ showClosed(); return; }
   const a = parseAmount(amtEl.value);
-  if (!nameEl.value.trim() || !EMAIL_RE.test(emailEl.value.trim()) || isNaN(a) || !consent.checked) return;
+  if (!mode() || !nameEl.value.trim() || !EMAIL_RE.test(emailEl.value.trim()) || isNaN(a) || !consent.checked || (mode() === "now" && !confirmed)) return;
   submit.disabled = true; submit.textContent = "Saving…"; errEl.textContent = "";
   try {
     await backend.add({ name: nameEl.value.trim().slice(0, 100), email: emailEl.value.trim().toLowerCase().slice(0, 254), amount: a });
@@ -108,10 +103,10 @@ $("donate-form").addEventListener("submit", async ev => {
   } catch (e){
     errEl.textContent = "Sorry, something went wrong. Please try again.";
   }
-  submit.textContent = "Donate Now"; update();
+  submit.textContent = "Complete registration"; update();
 });
 $("donate-again").addEventListener("click", () => {
-  $("donate-form").reset(); update(); errEl.textContent = "";
+  $("donate-form").reset(); confirmed = false; confirmBtn.classList.remove("selected"); update(); errEl.textContent = "";
   $("confirm-view").hidden = true; $("form-view").hidden = false;
 });
 function showClosed(){ $("form-view").hidden = true; $("confirm-view").hidden = true; $("closed-view").hidden = false; }

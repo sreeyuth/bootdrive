@@ -69,8 +69,13 @@
       <div class="register-col">
         <div class="ticket-stub" id="ticket-stub">
           <div id="form-view">
-            <h2>Donate Now</h2>
+            <h2>Donate</h2>
             <form id="donate-form" novalidate>
+              <fieldset class="choice">
+                <legend>Select one</legend>
+                <label class="choice-opt"><input type="radio" name="mode" value="done" id="mode-done"><span>I have already donated</span></label>
+                <label class="choice-opt"><input type="radio" name="mode" value="now" id="mode-now"><span>I would like to donate now</span></label>
+              </fieldset>
               <div class="field">
                 <label for="d-name">Name</label>
                 <input type="text" id="d-name" placeholder="Your full name" autocomplete="name" maxlength="100" required>
@@ -80,7 +85,7 @@
                 <input type="email" id="d-email" placeholder="you@example.com" autocomplete="email" maxlength="254" required>
               </div>
               <div class="field">
-                <label for="d-amount">Amount ($)</label>
+                <label for="d-amount" id="amount-label">Amount ($)</label>
                 <input type="text" id="d-amount" inputmode="decimal" placeholder="e.g. 20" autocomplete="off" maxlength="8" required>
                 <div class="chips" role="group" aria-label="Quick amounts">
                   <button type="button" class="chip" data-amt="5">$5</button>
@@ -93,6 +98,24 @@
               <div class="divider-row"></div>
               <div class="total-box"><span class="label">Your donation</span><span class="amount mono" id="total-amount">$0.00</span></div>
 
+              <div class="pay-block is-off" id="pay-block" aria-disabled="true">
+                <div class="etransfer-note">
+                  E-transfer <strong id="etransfer-amount">$0.00</strong> to CR Social Club at
+                  <strong>crsocclb@cnl.ca</strong>
+                  <button type="button" class="copy-btn" id="copy-email-btn" aria-label="Copy email address to clipboard" disabled>Copy</button>
+                  and <strong class="emphasis-underline">return to this page</strong> to complete your registration.
+                </div>
+                <div class="field">
+                  <fieldset>
+                    <legend>Have you done the e-transfer?</legend>
+                    <button type="button" class="confirm-toggle" id="etransfer-confirm-btn" aria-pressed="false" disabled>
+                      <span class="check-circle" aria-hidden="true"></span>
+                      Yes, I have completed the e-transfer
+                    </button>
+                  </fieldset>
+                </div>
+              </div>
+
               <div class="consent-block">
                 <label class="consent-row">
                   <input type="checkbox" id="consent" required>
@@ -101,8 +124,8 @@
               </div>
 
               <p class="err" id="form-error" role="alert"></p>
-              <button type="submit" class="submit-btn" id="submit-btn" disabled>Donate Now</button>
-              <p class="helper-text" id="helper-text">Enter your name, email and amount, and tick the box to continue.</p>
+              <button type="submit" class="submit-btn" id="submit-btn" disabled>Complete registration</button>
+              <p class="helper-text" id="helper-text">Choose an option above to get started.</p>
             </form>
           </div>
 
@@ -155,7 +178,6 @@
 </main>
 
 <footer>CRL Fire Department Boot Drive &middot; December 7 – 17, 2026 &middot; B700</footer>
-<div class="demo-banner" id="demo-banner" role="note" hidden><strong>Demo mode.</strong> Donations are kept only in this browser tab. Nothing is sent or stored.</div>
 
 <script src="garland.js"></script>
 <script type="module" src="app.js"></script>

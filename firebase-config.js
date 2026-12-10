@@ -1,4 +1,10 @@
-// Leave as `null` to run in DEMO mode (donations are kept only in the browser tab).
-// To go live, create a NEW Firebase project for this site and paste its web config here,
-// for example:  export default { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." };
-export default null;
+// Firebase web config for the Boot Drive project. This is public by design; access is
+// controlled by the Firestore rules and by sign-in, not by hiding this file.
+export default {
+  apiKey: "AIzaSyBiXHdooXMTNB4wBkUHzFvixCjptunDmKk",
+  authDomain: "bootdrive-ddffe.firebaseapp.com",
+  projectId: "bootdrive-ddffe",
+  storageBucket: "bootdrive-ddffe.firebasestorage.app",
+  messagingSenderId: "384687339156",
+  appId: "1:384687339156:web:d554cca988f894b2c9e681"
+};
