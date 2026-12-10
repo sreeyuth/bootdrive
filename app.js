@@ -3,9 +3,11 @@ import config from "./firebase-config.js";
 /* ---------- settings ---------- */
 const CAMPAIGN_END = new Date(2026, 11, 17, 23, 59, 59);   // Dec 17, 2026 (local time)
 const RETENTION_DAYS = 30;                                  // records auto-delete this long after the campaign
+const OFFLINE = "Donated offline";
 const DEMO_PASSCODE = "2025";
 const $ = id => document.getElementById(id);
 const money = n => "$" + Number(n).toFixed(2);
+const fmt = v => typeof v === "number" ? money(v) : String(v);
 
 /* ---------- backends ---------- */
 async function sha256(s){
@@ -20,20 +22,47 @@ function demoBackend(){
     async add(d){ const l = read(); l.push({ ...d, createdAt: Date.now() }); sessionStorage.setItem(K, JSON.stringify(l)); },
     async list(){ return read().sort((a, b) => b.createdAt - a.createdAt); },
     async signIn(pass){
+      if (await sha256(String(pass)) !== await sha256(DEMO_PASSCODE)) throw new Error("bad");
+      sessionStorage.setItem(A, "1");
+    },
+    async signOut(){ sessionStorage.removeItem(A); },
+    async isAuthed(){ return sessionStorage.getItem(A) === "1"; }
+  };
+}
+async function liveBackend(cfg){
+  const base = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const [{ initializeApp }, fs, au] = await Promise.all([
+    import(base + "firebase-app.js"), import(base + "firebase-firestore.js"), import(base + "firebase-auth.js")]);
+  const app = initializeApp(cfg), db = fs.getFirestore(app), auth = au.getAuth(app);
+  await auth.authStateReady();
+  const canRead = async () => {
+    try { await fs.getDocs(fs.query(fs.collection(db, "donations"), fs.limit(1))); return true; } catch { return false; }
+  };
+  return {
+    demo: false,
+    async add(d){
+      await fs.addDoc(fs.collection(db, "donations"), {
+        name: d.name, email: d.email, amount: d.amount,
+        createdAt: fs.serverTimestamp(),
+        deleteAt: fs.Timestamp.fromMillis(CAMPAIGN_END.getTime() + RETENTION_DAYS * 864e5)
+      });
+    },
+    async list(){
+      const snap = await fs.getDocs(fs.query(fs.collection(db, "donations"), fs.orderBy("createdAt", "desc")));
+      return snap.docs.map(x => x.data());
+    },
+    async signIn(pass){
       // Passcode-only unlock. The visitor gets an anonymous Firebase session, then tries to create
       // unlock/<their uid> containing the passcode. The Firestore RULES accept that write only if the
       // passcode is right, so the code is checked by the server (it is not in this file).
-      if (await this.isAuthed()) return;
+      if (auth.currentUser && await canRead()) return;
       if (!auth.currentUser) await au.signInAnonymously(auth);
       try { await fs.setDoc(fs.doc(db, "unlock", auth.currentUser.uid), { code: String(pass) }); }
       catch (e){ throw new Error("bad"); }
-      if (!(await this.isAuthed())) throw new Error("bad");
+      if (!(await canRead())) throw new Error("bad");
     },
     async signOut(){ await au.signOut(auth); },
-    async isAuthed(){
-      if (!auth.currentUser) return false;
-      try { await fs.getDocs(fs.query(fs.collection(db, "donations"), fs.limit(1))); return true; } catch { return false; }
-    }
+    async isAuthed(){ return !!auth.currentUser && await canRead(); }
   };
 }
 let backend;
@@ -66,16 +95,17 @@ function update(){
   const a = parseAmount(amtEl.value), m = mode(), pay = m === "now";
   $("total-amount").textContent = money(isNaN(a) ? 0 : a);
   $("etransfer-amount").textContent = money(isNaN(a) ? 0 : a);
-  $("amount-label").textContent = m === "done" ? "Amount donated ($)" : "Amount ($)";
+  amtEl.disabled = m === "done"; if (m === "done") amtEl.value = "";
+  $("total-amount").parentElement.hidden = m === "done";
   payBlock.classList.toggle("is-off", !pay); payBlock.setAttribute("aria-disabled", String(!pay));
   copyBtn.disabled = !pay; confirmBtn.disabled = !pay;
   document.querySelectorAll(".chip").forEach(c => c.disabled = !pay);
   if (!pay && confirmed){ confirmed = false; confirmBtn.classList.remove("selected"); confirmBtn.setAttribute("aria-pressed", "false"); }
   $("helper-text").textContent = !m ? "Choose an option above to get started."
     : pay ? "Complete the e-transfer, then confirm above, to activate your submission."
-    : "Enter your name, email and the amount you donated, and tick the box to continue.";
+    : "Enter your name and email, and tick the box to continue.";
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("sel", parseFloat(c.dataset.amt) === a));
-  const ok = m && nameEl.value.trim() && EMAIL_RE.test(emailEl.value.trim()) && !isNaN(a) && consent.checked && (!pay || confirmed) && backend;
+  const ok = m && nameEl.value.trim() && EMAIL_RE.test(emailEl.value.trim()) && (m === "done" || !isNaN(a)) && consent.checked && (!pay || confirmed) && backend;
   submit.disabled = !ok; submit.classList.toggle("enabled", !!ok);
 }
 [nameEl, emailEl, amtEl].forEach(e => e.addEventListener("input", update));
@@ -95,10 +125,10 @@ $("donate-form").addEventListener("submit", async ev => {
   ev.preventDefault();
   if (new Date() > CAMPAIGN_END){ showClosed(); return; }
   const a = parseAmount(amtEl.value);
-  if (!mode() || !nameEl.value.trim() || !EMAIL_RE.test(emailEl.value.trim()) || isNaN(a) || !consent.checked || (mode() === "now" && !confirmed)) return;
+  if (!mode() || !nameEl.value.trim() || !EMAIL_RE.test(emailEl.value.trim()) || (mode() === "now" && isNaN(a)) || !consent.checked || (mode() === "now" && !confirmed)) return;
   submit.disabled = true; submit.textContent = "Saving…"; errEl.textContent = "";
   try {
-    await backend.add({ name: nameEl.value.trim().slice(0, 100), email: emailEl.value.trim().toLowerCase().slice(0, 254), amount: a });
+    await backend.add({ name: nameEl.value.trim().slice(0, 100), email: emailEl.value.trim().toLowerCase().slice(0, 254), amount: mode() === "done" ? OFFLINE : a });
     $("form-view").hidden = true; $("confirm-view").hidden = false;
   } catch (e){
     errEl.textContent = "Sorry, something went wrong. Please try again.";
@@ -129,10 +159,10 @@ async function refresh(){
   }
   for (const r of rows){
     const tr = document.createElement("tr");
-    [r.name, r.email, money(r.amount)].forEach((t, i) => { const td = document.createElement("td"); if (i === 2) td.className = "amt"; td.textContent = t; tr.appendChild(td); });
+    [r.name, r.email, fmt(r.amount)].forEach((t, i) => { const td = document.createElement("td"); if (i === 2) td.className = "amt"; td.textContent = t; tr.appendChild(td); });
     body.appendChild(tr);
   }
-  const total = rows.reduce((s, r) => s + Number(r.amount || 0), 0);
+  const total = rows.reduce((s, r) => s + (typeof r.amount === "number" ? r.amount : 0), 0);
   $("stat-count").textContent = rows.length; $("stat-total").textContent = money(total);
   const foot = $("roster-foot"); foot.textContent = "";
   if (rows.length){
@@ -155,7 +185,7 @@ $("signout-btn").addEventListener("click", async () => {
 });
 $("export-btn").addEventListener("click", () => {
   const esc = v => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  const csv = ["Name,Email,Amount", ...rows.map(r => [esc(r.name), esc(r.email), Number(r.amount).toFixed(2)].join(","))].join("\r\n");
+  const csv = ["Name,Email,Amount", ...rows.map(r => [esc(r.name), esc(r.email), typeof r.amount === "number" ? r.amount.toFixed(2) : esc(r.amount)].join(","))].join("\r\n");
   const a = document.createElement("a");
   a.href = "data:text/csv;charset=utf-8," + encodeURIComponent("﻿" + csv);
   a.download = "boot-drive-donations.csv"; document.body.appendChild(a); a.click(); a.remove();

@@ -58,3 +58,5 @@ fieldset.choice legend{font-size:.86rem;font-weight:600;letter-spacing:.04em;tex
 .pay-block.is-off *{cursor:not-allowed}
 .chip:disabled{opacity:.4;cursor:not-allowed}
 .chip:disabled:hover{background:rgba(212,175,55,.10);color:var(--gold-light)}
+
+.total-box[hidden]{display:none}
