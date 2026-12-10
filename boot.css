@@ -60,3 +60,5 @@ fieldset.choice legend{font-size:.86rem;font-weight:600;letter-spacing:.04em;tex
 .chip:disabled:hover{background:rgba(212,175,55,.10);color:var(--gold-light)}
 
 .total-box[hidden]{display:none}
+#d-amount:disabled{opacity:.4;cursor:not-allowed}
+.field:has(#d-amount:disabled) #amount-label{opacity:.4}
