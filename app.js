@@ -56,9 +56,12 @@ async function liveBackend(cfg){
       // unlock/<their uid> containing the passcode. The Firestore RULES accept that write only if the
       // passcode is right, so the code is checked by the server (it is not in this file).
       if (auth.currentUser && await canRead()) return;
-      if (!auth.currentUser) await au.signInAnonymously(auth);
+      if (!auth.currentUser){
+        try { await au.signInAnonymously(auth); }
+        catch (e){ throw new Error("anon"); }
+      }
       try { await fs.setDoc(fs.doc(db, "unlock", auth.currentUser.uid), { code: String(pass) }); }
-      catch (e){ throw new Error("bad"); }
+      catch (e){ throw new Error(e && e.code === "permission-denied" ? "bad" : "setup"); }
       if (!(await canRead())) throw new Error("bad");
     },
     async signOut(){ await au.signOut(auth); },
@@ -177,7 +180,11 @@ $("gate-form").addEventListener("submit", async ev => {
   try {
     await backend.signIn($("gate-pass").value);
     $("gate-pass").value = ""; await showAdminIfAuthed();
-  } catch { $("gate-error").textContent = "Incorrect passcode."; }
+  } catch (e){
+    $("gate-error").textContent = e.message === "anon" ? "Admin sign-in is not set up yet: enable Anonymous sign-in in Firebase Authentication."
+      : e.message === "setup" ? "Could not reach the database. Check that Firestore is created and the rules are published."
+      : "Incorrect passcode, or the latest rules have not been published in Firebase.";
+  }
 });
 $("refresh-btn").addEventListener("click", refresh);
 $("signout-btn").addEventListener("click", async () => {

@@ -62,3 +62,7 @@ fieldset.choice legend{font-size:.86rem;font-weight:600;letter-spacing:.04em;tex
 .total-box[hidden]{display:none}
 #d-amount:disabled{opacity:.4;cursor:not-allowed}
 .field:has(#d-amount:disabled) #amount-label{opacity:.4}
+
+/* title on one line */
+.details-col h1{white-space:nowrap;font-size:clamp(1.1rem,6vw,2.05rem)}
+@media (min-width:901px){.details-col h1{font-size:clamp(1.5rem,2.9vw,2.05rem)}}
