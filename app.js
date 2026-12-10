@@ -3,7 +3,7 @@ import config from "./firebase-config.js";
 /* ---------- settings ---------- */
 const CAMPAIGN_END = new Date(2026, 11, 17, 23, 59, 59);   // Dec 17, 2026 (local time)
 const RETENTION_DAYS = 30;                                  // records auto-delete this long after the campaign
-const DEMO_PASSCODE = "2020";
+const DEMO_PASSCODE = "2025";
 const $ = id => document.getElementById(id);
 const money = n => "$" + Number(n).toFixed(2);
 
@@ -19,7 +19,7 @@ function demoBackend(){
     demo: true,
     async add(d){ const l = read(); l.push({ ...d, createdAt: Date.now() }); sessionStorage.setItem(K, JSON.stringify(l)); },
     async list(){ return read().sort((a, b) => b.createdAt - a.createdAt); },
-    async signIn(_e, pass){
+    async signIn(pass){
       if (await sha256(pass) !== await sha256(DEMO_PASSCODE)) throw new Error("bad");
       sessionStorage.setItem(A, "1");
     },
@@ -46,8 +46,10 @@ async function liveBackend(cfg){
       const snap = await fs.getDocs(fs.query(fs.collection(db, "donations"), fs.orderBy("createdAt", "desc")));
       return snap.docs.map(x => x.data());
     },
-    async signIn(email, pass){
-      const c = await au.signInWithEmailAndPassword(auth, email, pass);
+    async signIn(pass){
+      // Passcode-only sign-in: a single shared admin account (see README). The passcode is padded
+      // because Firebase passwords must be at least 6 characters.
+      const c = await au.signInWithEmailAndPassword(auth, cfg.adminEmail || "admin@boot-drive.example", "bootdrive-" + pass);
       try { await fs.getDocs(fs.query(fs.collection(db, "donations"), fs.limit(1))); }
       catch (e){ await au.signOut(auth); throw new Error("not-admin"); }
       return c;
@@ -64,7 +66,6 @@ try { backend = config ? await liveBackend(config) : demoBackend(); }
 catch (e){ backend = null; }
 
 if (!backend || backend.demo){ $("demo-banner").hidden = !(backend && backend.demo); if (backend && backend.demo) document.body.classList.add("is-demo"); }
-if (backend && !backend.demo){ $("gate-email").hidden = false; $("gate-pass").placeholder = "Password"; }
 
 /* ---------- tabs ---------- */
 const panels = { donate: $("donate-panel"), admin: $("admin-panel") };
@@ -149,9 +150,9 @@ $("gate-form").addEventListener("submit", async ev => {
   ev.preventDefault(); $("gate-error").textContent = "";
   if (!backend){ $("gate-error").textContent = "Unavailable right now."; return; }
   try {
-    await backend.signIn($("gate-email").value.trim(), $("gate-pass").value);
+    await backend.signIn($("gate-pass").value);
     $("gate-pass").value = ""; await showAdminIfAuthed();
-  } catch { $("gate-error").textContent = "Incorrect details, or you are not authorized."; }
+  } catch { $("gate-error").textContent = "Incorrect passcode."; }
 });
 $("refresh-btn").addEventListener("click", refresh);
 $("signout-btn").addEventListener("click", async () => {

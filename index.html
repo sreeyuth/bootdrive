@@ -31,16 +31,13 @@
   <section id="donate-panel" class="panel active">
     <div class="landing-grid">
       <div class="details-col">
-        <div class="eyebrow">CRL Fire Department Presents</div>
         <h1>🎁 <em>Annual Boot Drive</em> 2026 🎁</h1>
         <p class="tagline">Helping support local families and individuals in need during the holiday season.</p>
-
-        <img class="sleigh" src="sleigh.svg" width="640" height="400" alt="A big red sleigh piled high with wrapped gifts">
 
         <div class="event-meta">
           <div class="row"><span class="tag">When</span> Monday, December 7 – Thursday, December 17, 2026</div>
           <div class="row"><span class="tag">Where</span> <span>B700 — look for the big red sleigh by the badge racks</span></div>
-          <div class="row"><span class="tag">On duty</span> Firefighters accept donations in person Monday to Thursday, 6:30 – 8:30 a.m.</div>
+          <div class="row"><span class="tag">On duty</span> Firefighters accept donations in person Monday to Thursday, 6:30 – 8:30 a.m. Donations can also be dropped into the sleigh anytime outside these hours.</div>
         </div>
 
         <div class="menu-box">
@@ -50,15 +47,6 @@
             <li>Toiletries</li>
             <li>New toys</li>
             <li>Cash donations</li>
-          </ul>
-        </div>
-
-        <div class="menu-box">
-          <h3>🛷 Where to donate</h3>
-          <ul class="one">
-            <li>Look for the big red sleigh by the badge racks in B700.</li>
-            <li>Firefighters will be on duty Monday to Thursday from 6:30 a.m. to 8:30 a.m. to accept donations in person.</li>
-            <li>Donations can also be dropped into the sleigh anytime outside these hours.</li>
           </ul>
         </div>
 
@@ -139,10 +127,9 @@
     <div class="admin-gate" id="admin-gate">
       <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.6"/></svg>
       <h2>Admin access</h2>
-      <p id="gate-text">Authorized users only.</p>
+      <p id="gate-text">Enter the admin passcode.</p>
       <form id="gate-form" novalidate>
-        <input type="email" id="gate-email" placeholder="Email" autocomplete="username" hidden>
-        <input type="password" id="gate-pass" placeholder="Passcode" autocomplete="current-password">
+        <input type="password" id="gate-pass" inputmode="numeric" placeholder="Passcode" autocomplete="off">
         <button class="unlock-btn" type="submit">Unlock</button>
       </form>
       <div class="error-msg" id="gate-error" role="alert"></div>

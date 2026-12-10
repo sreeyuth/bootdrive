@@ -1,8 +1,10 @@
-/* Boot Drive additions on top of the Christmas Gala template (style.css) */
+/* Christmas red theme */
+:root{--bg:#5A101C;--panel:#701826;--panel-2:#832030;--line:rgba(212,175,55,.32);--ink-soft:#E6D9BF}
+.hero{background:linear-gradient(180deg,#5A101C 0%,#3E0A13 100%)}
+/* Boot Drive additions on top of style.css */
 .brandmark{font:700 20px/1.2 Georgia,serif;letter-spacing:normal}
 .brandmark svg{display:none}
 nav.tabs{min-height:72px}
-img.sleigh{display:block;width:100%;height:auto;border-radius:22px;margin:22px 0;border:1px solid var(--line);box-shadow:var(--shadow)}
 .menu-box{margin-top:18px}
 .menu-box ul.one{grid-template-columns:1fr}
 .menu-box p.plain{margin:0 0 10px;font-size:.92rem;line-height:1.55;color:var(--ink-soft)}
@@ -15,7 +17,7 @@ img.sleigh{display:block;width:100%;height:auto;border-radius:22px;margin:22px 0
 .err{color:#ffb4bd;min-height:1.3em;margin:0 0 10px;font-size:.9rem}
 .consent-row a{color:var(--gold-light);text-decoration:underline}
 .required-tag{color:var(--gold-light)}
-.demo-banner{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#F0D77B;color:#12452B;text-align:center;padding:8px 14px;font:600 14px/1.4 system-ui,sans-serif;box-shadow:0 -2px 10px rgba(0,0,0,.25)}
+.demo-banner{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#F0D77B;color:#3E0A13;text-align:center;padding:8px 14px;font:600 14px/1.4 system-ui,sans-serif;box-shadow:0 -2px 10px rgba(0,0,0,.25)}
 .demo-banner[hidden]{display:none}
 body.is-demo{padding-bottom:48px}
 
