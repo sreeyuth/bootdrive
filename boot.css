@@ -1,0 +1,48 @@
+/* Boot Drive additions on top of the Christmas Gala template (style.css) */
+.brandmark{font:700 20px/1.2 Georgia,serif;letter-spacing:normal}
+.brandmark svg{display:none}
+nav.tabs{min-height:72px}
+img.sleigh{display:block;width:100%;height:auto;border-radius:22px;margin:22px 0;border:1px solid var(--line);box-shadow:var(--shadow)}
+.menu-box{margin-top:18px}
+.menu-box ul.one{grid-template-columns:1fr}
+.menu-box p.plain{margin:0 0 10px;font-size:.92rem;line-height:1.55;color:var(--ink-soft)}
+.menu-box p.plain:last-child{margin-bottom:0}
+.menu-box a.map-link{color:var(--gold-light);text-decoration:underline}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{appearance:none;border:1px solid var(--line);background:rgba(212,175,55,.10);color:var(--gold-light);border-radius:999px;padding:7px 16px;font:600 .9rem system-ui,sans-serif;cursor:pointer}
+.chip:hover,.chip.sel{background:var(--gold);color:#1a0d02}
+.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.err{color:#ffb4bd;min-height:1.3em;margin:0 0 10px;font-size:.9rem}
+.consent-row a{color:var(--gold-light);text-decoration:underline}
+.required-tag{color:var(--gold-light)}
+.demo-banner{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#F0D77B;color:#12452B;text-align:center;padding:8px 14px;font:600 14px/1.4 system-ui,sans-serif;box-shadow:0 -2px 10px rgba(0,0,0,.25)}
+.demo-banner[hidden]{display:none}
+body.is-demo{padding-bottom:48px}
+
+/* admin */
+.admin-gate{max-width:380px;margin:50px auto;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px}
+.admin-gate svg{width:40px;height:40px;color:var(--gold)}
+.admin-gate h2{font-family:Georgia,serif;color:var(--gold-light);margin:10px 0 6px}
+.admin-gate p{color:var(--ink-soft);margin:0 0 14px}
+.admin-gate input{display:block;width:100%;margin:0 0 10px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);font:1rem system-ui,sans-serif;text-align:center}
+.admin-gate input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.unlock-btn,.refresh-btn{appearance:none;border:0;border-radius:10px;padding:11px 18px;font:700 .95rem system-ui,sans-serif;cursor:pointer;background:var(--gold);color:#1a0d02}
+.unlock-btn{width:100%}
+.refresh-btn{background:rgba(212,175,55,.14);color:var(--gold-light);border:1px solid var(--line)}
+.refresh-btn:hover{background:var(--gold);color:#1a0d02}
+.error-msg{color:#ffb4bd;min-height:1.3em;margin-top:10px;font-size:.9rem}
+.admin-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+.summary-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.summary-card .num{font-size:1.7rem;font-weight:700;color:var(--gold-light)}
+.summary-card .lbl{color:var(--ink-soft);font-size:.86rem}
+.admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.admin-toolbar h2{font-family:Georgia,serif;color:var(--gold-light)}
+.toolbar-actions{display:flex;gap:10px;flex-wrap:wrap}
+.roster-scroll{overflow-x:auto}
+table.roster{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table.roster th,table.roster td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:.95rem}
+table.roster th{color:var(--gold);text-transform:uppercase;font-size:.78rem;letter-spacing:.06em}
+table.roster .amt{text-align:right}
+table.roster tfoot td{font-weight:700;color:var(--gold-light);border-bottom:0}
+.empty-row td{text-align:center;color:var(--ink-soft)}
+@media (max-width:640px){.hero .tab-btn{padding:9px 14px}}

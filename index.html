@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRL Fire Department Boot Drive 2026</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com; style-src 'self'; img-src 'self' data:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="boot.css">
+</head>
+<body>
+<header class="hero">
+  <nav class="tabs">
+    <div class="brandmark">CRL Fire Department Boot Drive</div>
+    <div class="tab-group" role="tablist">
+      <button class="tab-btn active" data-tab="donate" role="tab" aria-selected="true">Donate</button>
+      <button class="tab-btn" data-tab="admin" role="tab" aria-selected="false">Admin Only</button>
+    </div>
+  </nav>
+  <svg class="lights-garland" viewBox="0 0 1400 36" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs><filter id="bulbGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <line x1="0" y1="3" x2="1400" y2="3" stroke="#4a3a20" stroke-width="1.5" opacity="0.7"/>
+    <g id="garland-bulbs"></g>
+  </svg>
+</header>
+
+<main>
+  <!-- ===== DONATE PANEL ===== -->
+  <section id="donate-panel" class="panel active">
+    <div class="landing-grid">
+      <div class="details-col">
+        <div class="eyebrow">CRL Fire Department Presents</div>
+        <h1>🎁 <em>Annual Boot Drive</em> 2026 🎁</h1>
+        <p class="tagline">Helping support local families and individuals in need during the holiday season.</p>
+
+        <img class="sleigh" src="sleigh.svg" width="640" height="400" alt="A big red sleigh piled high with wrapped gifts">
+
+        <div class="event-meta">
+          <div class="row"><span class="tag">When</span> Monday, December 7 – Thursday, December 17, 2026</div>
+          <div class="row"><span class="tag">Where</span> <span>B700 — look for the big red sleigh by the badge racks</span></div>
+          <div class="row"><span class="tag">On duty</span> Firefighters accept donations in person Monday to Thursday, 6:30 – 8:30 a.m.</div>
+        </div>
+
+        <div class="menu-box">
+          <h3>🎅 What you can donate</h3>
+          <ul>
+            <li>Non-perishable food items</li>
+            <li>Toiletries</li>
+            <li>New toys</li>
+            <li>Cash donations</li>
+          </ul>
+        </div>
+
+        <div class="menu-box">
+          <h3>🛷 Where to donate</h3>
+          <ul class="one">
+            <li>Look for the big red sleigh by the badge racks in B700.</li>
+            <li>Firefighters will be on duty Monday to Thursday from 6:30 a.m. to 8:30 a.m. to accept donations in person.</li>
+            <li>Donations can also be dropped into the sleigh anytime outside these hours.</li>
+          </ul>
+        </div>
+
+        <div class="menu-box">
+          <h3>❤️ Supporting local communities</h3>
+          <p class="plain">This year's campaign will support two important community initiatives:</p>
+          <ul class="one">
+            <li>Food &amp; toiletry donations will be provided to the Deep River Food Bank.</li>
+            <li>Cash and toy donations will support the Christmas Angel Program, helping make the holidays brighter for families across the Upper Ottawa Valley.</li>
+          </ul>
+          <p class="plain"><a class="map-link" target="_blank" rel="noopener noreferrer" href="https://www.pembrokeobserver.com/news/upper-ottawa-valley-opp-launches-30th-annual-christmas-angel-program/">Learn more about the Christmas Angel Program</a></p>
+        </div>
+
+        <div class="menu-box">
+          <h3>🎟️ Donate and win</h3>
+          <p class="plain">As a thank you for supporting the campaign, employees will receive one ballot for every donation entered, giving them a chance to win a prize. Every donation, big or small, helps make a difference. Thank you for supporting the CRL Fire Department Boot Drive and helping spread holiday cheer throughout our communities.</p>
+        </div>
+      </div>
+
+      <div class="register-col">
+        <div class="ticket-stub" id="ticket-stub">
+          <div id="form-view">
+            <h2>Donate Now</h2>
+            <form id="donate-form" novalidate>
+              <div class="field">
+                <label for="d-name">Name</label>
+                <input type="text" id="d-name" placeholder="Your full name" autocomplete="name" maxlength="100" required>
+              </div>
+              <div class="field">
+                <label for="d-email">Email</label>
+                <input type="email" id="d-email" placeholder="you@example.com" autocomplete="email" maxlength="254" required>
+              </div>
+              <div class="field">
+                <label for="d-amount">Amount ($)</label>
+                <input type="text" id="d-amount" inputmode="decimal" placeholder="e.g. 20" autocomplete="off" maxlength="8" required>
+                <div class="chips" role="group" aria-label="Quick amounts">
+                  <button type="button" class="chip" data-amt="5">$5</button>
+                  <button type="button" class="chip" data-amt="10">$10</button>
+                  <button type="button" class="chip" data-amt="20">$20</button>
+                  <button type="button" class="chip" data-amt="50">$50</button>
+                </div>
+              </div>
+
+              <div class="divider-row"></div>
+              <div class="total-box"><span class="label">Your donation</span><span class="amount mono" id="total-amount">$0.00</span></div>
+
+              <div class="consent-block">
+                <label class="consent-row">
+                  <input type="checkbox" id="consent" required>
+                  <span>I agree to my name, email and donation amount being recorded for this campaign and its prize draw. Records are deleted 30 days after the campaign ends. <span class="optional-tag required-tag">(required)</span></span>
+                </label>
+              </div>
+
+              <p class="err" id="form-error" role="alert"></p>
+              <button type="submit" class="submit-btn" id="submit-btn" disabled>Donate Now</button>
+              <p class="helper-text" id="helper-text">Enter your name, email and amount, and tick the box to continue.</p>
+            </form>
+          </div>
+
+          <div id="confirm-view" class="confirmation" hidden>
+            <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" fill="#D4AF37"/><path d="M20 33 L28 41 L45 23" stroke="#0B0705" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+            <h3>Thank you!</h3>
+            <p>Your donation has been entered, along with one ballot for the prize draw. Thank you for supporting the CRL Fire Department Boot Drive!</p>
+            <button type="button" id="donate-again">Enter another donation</button>
+          </div>
+
+          <div id="closed-view" class="confirmation" hidden>
+            <h3>The Boot Drive has ended</h3>
+            <p>Thank you to everyone who donated. Donations are no longer being entered for the 2026 campaign.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ADMIN PANEL ===== -->
+  <section id="admin-panel" class="panel">
+    <div class="admin-gate" id="admin-gate">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.6"/></svg>
+      <h2>Admin access</h2>
+      <p id="gate-text">Authorized users only.</p>
+      <form id="gate-form" novalidate>
+        <input type="email" id="gate-email" placeholder="Email" autocomplete="username" hidden>
+        <input type="password" id="gate-pass" placeholder="Passcode" autocomplete="current-password">
+        <button class="unlock-btn" type="submit">Unlock</button>
+      </form>
+      <div class="error-msg" id="gate-error" role="alert"></div>
+    </div>
+
+    <div class="admin-content" id="admin-content" hidden>
+      <div class="admin-summary">
+        <div class="summary-card"><div class="num mono" id="stat-count">0</div><div class="lbl">Donations</div></div>
+        <div class="summary-card"><div class="num mono" id="stat-total">$0.00</div><div class="lbl">Total donated</div></div>
+      </div>
+      <div class="admin-toolbar">
+        <h2>Donations</h2>
+        <div class="toolbar-actions">
+          <button class="refresh-btn" id="export-btn" type="button">Export CSV</button>
+          <button class="refresh-btn" id="refresh-btn" type="button">Refresh</button>
+          <button class="refresh-btn" id="signout-btn" type="button">Lock</button>
+        </div>
+      </div>
+      <div class="roster-scroll"><table class="roster"><thead><tr><th>Name</th><th>Email</th><th class="amt">Amount</th></tr></thead><tbody id="roster-body"></tbody><tfoot id="roster-foot"></tfoot></table></div>
+      <p class="helper-text">Records are deleted automatically 30 days after the campaign ends.</p>
+    </div>
+  </section>
+</main>
+
+<footer>CRL Fire Department Boot Drive &middot; December 7 – 17, 2026 &middot; B700</footer>
+<div class="demo-banner" id="demo-banner" role="note" hidden><strong>Demo mode.</strong> Donations are kept only in this browser tab. Nothing is sent or stored.</div>
+
+<script src="garland.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
